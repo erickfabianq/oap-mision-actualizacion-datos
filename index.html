@@ -36,7 +36,7 @@ button{width:100%;border:0;border-radius:12px;padding:14px;margin-top:12px;font-
 .progress-toggle:focus-visible{outline:3px solid rgba(38,50,56,.3);outline-offset:3px}
 .progress-chevron{font-size:20px;line-height:1;transition:transform .2s ease}
 .progress-toggle[aria-expanded="true"] .progress-chevron{transform:rotate(180deg)}
-.progress[hidden]{display:none}
+.progress[hidden]{display:none}\n.progress-data[hidden]{display:none}
 .progress-card .progress{margin-top:10px}
 .progress{font-size:13px;line-height:1.5;color:#66737b}
 .progress h2{font-size:18px;margin:0 0 6px;color:#263238}.progress-intro{margin:0 0 14px}
@@ -83,8 +83,11 @@ button{width:100%;border:0;border-radius:12px;padding:14px;margin-top:12px;font-
 </button>
 <div class="card progress" id="progressPanel" hidden>
 <p class="progress-intro">Mira cómo avanzamos entre todos.</p>
+<p id="progressStatus" role="status" aria-live="polite">Cargando el avance actualizado…</p>
+<div id="progressData" hidden>
 <div class="progress-bar" aria-label="Avance aproximado de la actualización de datos"><div id="progressDone" class="progress-done"></div></div>
-<div class="progress-legend"><span id="progressCompleted">🟩 Completado — 0 %</span><span id="progressPending">🟨 Pendiente — 100 %</span></div>
+<div class="progress-legend"><span id="progressCompleted"></span><span id="progressPending"></span></div>
+</div>
 <p class="progress-note">Porcentaje referencial según los registros disponibles.</p>
 </div>
 </div>
@@ -137,17 +140,29 @@ function toggleProgress() {
 }
 function actualizarAvance(datos) {
   const completados = Number(datos.completados), total = Number(datos.total);
-  if (!Number.isFinite(completados) || !Number.isFinite(total) || total <= 0) return;
+  const estado = document.getElementById('progressStatus');
+  const contenido = document.getElementById('progressData');
+  if (!Number.isFinite(completados) || !Number.isFinite(total) || total <= 0) {
+    estado.textContent = 'No fue posible obtener los porcentajes actualizados.';
+    contenido.hidden = true;
+    return;
+  }
   const porcentaje = Math.max(0, Math.min(100, completados / total * 100));
   document.getElementById('progressDone').style.width = porcentaje + '%';
   document.getElementById('progressCompleted').textContent = '🟩 Completado — ' + porcentaje.toFixed(1) + ' %';
   document.getElementById('progressPending').textContent = '🟨 Pendiente — ' + (100 - porcentaje).toFixed(1) + ' %';
+  estado.hidden = true;
+  contenido.hidden = false;
 }
 function ocultar() { ['ok','pending','error'].forEach(id => document.getElementById(id).style.display = 'none'); }
 function abrirFormulario() { window.open(FORMULARIO_URL, '_blank', 'noopener,noreferrer'); }
 document.getElementById('dni').addEventListener('input', function() { this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g,''); });
 document.getElementById('dni').addEventListener('keydown', function(e) { if (e.key === 'Enter') consultar(); });
-consultarServicio({accion:'avance'}).then(actualizarAvance).catch(error => console.error('No se pudo cargar el avance:', error));
+consultarServicio({accion:'avance'}).then(actualizarAvance).catch(error => {
+  console.error('No se pudo cargar el avance:', error);
+  document.getElementById('progressStatus').textContent = 'No se pudo cargar el avance. Inténtalo nuevamente más tarde.';
+  document.getElementById('progressData').hidden = true;
+});
 const LIKE_STORAGE_KEY = 'oap_mision1_me_gusta_v2';
 function actualizarBotonMeGusta() {
   const boton = document.getElementById('likeButton'); let votado = false;
