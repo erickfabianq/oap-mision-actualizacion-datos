@@ -30,6 +30,14 @@ button{width:100%;border:0;border-radius:12px;padding:14px;margin-top:12px;font-
 .icon{font-size:34px}.result h2{font-size:19px;margin:7px 0}.result p{font-size:14px;line-height:1.5;margin:7px 0;color:#46545b}.result .big{font-size:15px;font-weight:700;color:#263238}
 .pill{display:inline-block;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;background:white;margin-top:7px}
 .next{font-size:13px;line-height:1.5;color:#66737b}.next strong{color:#263238}
+.progress-card{margin-bottom:18px}
+.progress-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;margin:0;border:1px solid #e1e6e9;border-radius:20px;background:#fff;color:#263238;box-shadow:0 4px 14px rgba(38,50,56,.035);font-size:15px;text-align:left}
+.progress-toggle:hover{background:#fafbfc}
+.progress-toggle:focus-visible{outline:3px solid rgba(38,50,56,.3);outline-offset:3px}
+.progress-chevron{font-size:20px;line-height:1;transition:transform .2s ease}
+.progress-toggle[aria-expanded="true"] .progress-chevron{transform:rotate(180deg)}
+.progress[hidden]{display:none}
+.progress-card .progress{margin-top:10px}
 .progress{font-size:13px;line-height:1.5;color:#66737b}
 .progress h2{font-size:18px;margin:0 0 6px;color:#263238}.progress-intro{margin:0 0 14px}
 .progress-bar{height:18px;border-radius:999px;overflow:hidden;background:#fff1c7;border:1px solid #e2bd52;display:flex}
@@ -69,12 +77,16 @@ button{width:100%;border:0;border-radius:12px;padding:14px;margin-top:12px;font-
 <div id="pending" class="result pending"><div class="icon">📝</div><h2>Tienes una misión pendiente</h2><p>Nos falta registrar tu actualización de datos. Puedes completar el formulario ahora; te tomará solo unos minutos.</p><button class="primary" onclick="abrirFormulario()">Actualizar ahora</button><span class="pill">MISIÓN PENDIENTE</span></div>
 <div id="error" class="result error"><div class="icon">🔎</div><h2>Revisa tu documento</h2><p>Verifica el número o código de tu documento de identidad e inténtalo nuevamente.</p></div>
 </div>
-<div class="card next"><strong>🎯 Próxima misión:</strong> Permanece atento(a), muy pronto publicaremos nuevas misiones.</div>
-<div class="card progress">
-<h2>📊 ¿Cómo va la actualización de datos este semestre?</h2><p class="progress-intro">Mira cómo avanzamos entre todos.</p>
+<div class="progress-card">
+<button class="progress-toggle" id="progressToggle" type="button" aria-expanded="false" aria-controls="progressPanel" onclick="toggleProgress()">
+<span>📊 Avance de actualización</span><span class="progress-chevron" aria-hidden="true">⌄</span>
+</button>
+<div class="card progress" id="progressPanel" hidden>
+<p class="progress-intro">Mira cómo avanzamos entre todos.</p>
 <div class="progress-bar" aria-label="Avance aproximado de la actualización de datos"><div id="progressDone" class="progress-done"></div></div>
 <div class="progress-legend"><span id="progressCompleted">🟩 Completado — 0 %</span><span id="progressPending">🟨 Pendiente — 100 %</span></div>
 <p class="progress-note">Porcentaje referencial según los registros disponibles.</p>
+</div>
 </div>
 <div class="like-strip" aria-label="Opinión sobre la aplicación">
 <div class="like-copy"><strong>¿Te gustó esta aplicación?</strong>Tu opinión nos ayuda a mejorar.</div>
@@ -115,6 +127,13 @@ async function consultar() {
     else if (respuesta.estado === 'PENDIENTE') document.getElementById('pending').style.display = 'block';
     else throw new Error('Respuesta de consulta no válida');
   } catch (error) { console.error(error); document.getElementById('error').style.display = 'block'; }
+}
+function toggleProgress() {
+  const boton = document.getElementById('progressToggle');
+  const panel = document.getElementById('progressPanel');
+  const expandido = boton.getAttribute('aria-expanded') === 'true';
+  boton.setAttribute('aria-expanded', String(!expandido));
+  panel.hidden = expandido;
 }
 function actualizarAvance(datos) {
   const completados = Number(datos.completados), total = Number(datos.total);
